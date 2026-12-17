@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Учебный хаб группы Б-3071 (СурГПУ, 4 курс): расписание, портал ЭЛС и рейтинг по всем предметам в одном месте.">
+<meta name="theme-color" content="#131e3f">
+<title>Учебный хаб · СурГПУ · Б-3071</title>
+<style>
+  :root {
+    --paper: #f1f4f9;
+    --surface: #ffffff;
+    --ink: #101a33;
+    --muted: #5a6785;
+    --line: #d8e0ee;
+    --portal: #2251d1;
+    --portal-dark: #173ea8;
+    --portal-soft: #ecf2ff;
+    --portal-line: #c6d7ff;
+    --rating: #0b7a5e;
+    --rating-dark: #086349;
+    --rating-soft: #e9f7f1;
+    --rating-line: #b8e3d2;
+    --hero: #131e3f;
+    --hero-2: #1e3878;
+    --amber: #ffb020;
+    --radius: 16px;
+    --shadow-hover: 0 14px 28px -18px rgba(16, 26, 51, .45);
+    --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --mono: "Cascadia Code", "Consolas", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { background: var(--paper); }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font);
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(rgba(16, 26, 51, .035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(16, 26, 51, .035) 1px, transparent 1px);
+    background-size: 28px 28px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    width: min(1080px, 100%);
+    margin: 0 auto;
+    padding: 34px 24px 56px;
+  }
+
+  /* ---------- Шапка ---------- */
+  .top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--portal-dark);
+    background: var(--portal-soft);
+    border: 1px solid var(--portal-line);
+    border-radius: 999px;
+    padding: 5px 11px;
+    margin-bottom: 12px;
+  }
+
+  .badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--portal);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(28px, 4.2vw, 40px);
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -.02em;
+  }
+
+  .lead {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 15.5px;
+    line-height: 1.45;
+    max-width: 56ch;
+  }
+
+  .group-tag {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+
+  .group-tag strong { color: var(--ink); }
+
+  /* ---------- Расписание ---------- */
+  .schedule {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 22px 24px;
+    border-radius: 20px;
+    text-decoration: none;
+    color: #fff;
+    background:
+      radial-gradient(120% 160% at 100% 0%, rgba(255, 176, 32, .26) 0%, transparent 46%),
+      linear-gradient(120deg, var(--hero) 0%, var(--hero-2) 100%);
+    border: 1px solid #22335f;
+    box-shadow: 0 18px 32px -22px rgba(16, 26, 51, .75);
+    transition: transform .18s ease, box-shadow .18s ease;
+    overflow: hidden;
+  }
+
+  .schedule::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: 160px;
+    height: 160px;
+    background: repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 2px, transparent 2px 12px);
+    transform: translate(46px, -62px) rotate(8deg);
+    pointer-events: none;
+  }
+
+  .schedule:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 24px 38px -22px rgba(16, 26, 51, .85);
+  }
+
+  .schedule:focus-visible,
+  .btn:focus-visible,
+  .tool-btn:focus-visible,
+  .reset:focus-visible {
+    outline: 3px solid var(--amber);
+    outline-offset: 3px;
+  }
+
+  .schedule-icon {
+    flex: 0 0 auto;
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: var(--amber);
+    color: var(--hero);
+    position: relative;
+    z-index: 1;
+  }
+
+  .schedule-icon svg { width: 28px; height: 28px; }
+
+  .schedule-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .schedule-kicker {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #ffd27a;
+    margin-bottom: 3px;
+  }
+
+  .schedule-title {
+    display: block;
+    font-size: clamp(20px, 2.6vw, 26px);
+    font-weight: 700;
+    letter-spacing: -.01em;
+    line-height: 1.15;
+  }
+
+  .schedule-sub {
+    display: block;
+    margin-top: 4px;
+    font-size: 14px;
+    color: #b9c6ec;
+  }
+
+  .schedule-cta {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .12);
+    border: 1px solid rgba(255, 255, 255, .28);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background .18s ease, color .18s ease;
+  }
+
+  .schedule-cta svg { width: 15px; height: 15px; }
+
+  .schedule:hover .schedule-cta {
+    background: #fff;
+    color: var(--hero);
+  }
+
+  /* ---------- Панель поиска ---------- */
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 26px -8px 16px;
+    padding: 10px 8px;
+    background: rgba(241, 244, 249, .88);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .search {
+    position: relative;
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+
+  .search svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .search input {
+    width: 100%;
+    height: 46px;
+    padding: 0 40px 0 42px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .search input::placeholder { color: #8b96ae; }
+
+  .search input:focus {
+    outline: none;
+    border-color: var(--portal);
+    box-shadow: 0 0 0 4px rgba(34, 81, 209, .14);
+  }
+
+  .kbd-hint {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #7b879f;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1px 7px;
+    background: #f8fafd;
+    pointer-events: none;
+  }
+
+  .search input:focus ~ .kbd-hint { opacity: 0; }
+
+  .tool-btn {
+    height: 46px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 15px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+
+  .tool-btn:hover { border-color: #aebad6; background: #fbfcff; }
+
+  .tool-btn svg { width: 17px; height: 17px; color: var(--muted); }
+
+  .tool-btn[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+
+  .tool-btn[aria-pressed="true"] svg { color: #fff; }
+
+  .count {
+    font-size: 13.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    margin-left: 2px;
+  }
+
+  /* ---------- Сетка предметов ---------- */
+  .courses {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .course {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 18px 18px 18px 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    position: relative;
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+
+  .course::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 16px;
+    bottom: 16px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: linear-gradient(var(--portal), var(--rating));
+    opacity: .55;
+  }
+
+  .course:hover {
+    border-color: #b7c5e6;
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-1px);
+  }
+
+  .course[hidden] { display: none; }
+
+  .course-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex: 1 1 auto;
+  }
+
+  .num {
+    flex: 0 0 auto;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #6d7fa8;
+    background: #f2f5fb;
+    border: 1px solid #e2e8f4;
+    border-radius: 7px;
+    padding: 2px 6px;
+    line-height: 1.4;
+  }
+
+  .course h3 {
+    margin: 0;
+    font-size: 18.5px;
+    line-height: 1.28;
+    font-weight: 650;
+    letter-spacing: -.01em;
+    text-wrap: balance;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.15;
+    text-decoration: none;
+    text-align: center;
+    border: 1px solid transparent;
+    transition: background .16s ease, color .16s ease, border-color .16s ease, transform .12s ease;
+  }
+
+  .btn svg { width: 16px; height: 16px; flex: 0 0 auto; }
+
+  .btn:active { transform: translateY(1px); }
+
+  .btn-portal {
+    color: var(--portal-dark);
+    background: var(--portal-soft);
+    border-color: var(--portal-line);
+  }
+
+  .btn-portal:hover {
+    background: var(--portal);
+    border-color: var(--portal);
+    color: #fff;
+  }
+
+  .btn-rating {
+    color: var(--rating-dark);
+    background: var(--rating-soft);
+    border-color: var(--rating-line);
+  }
+
+  .btn-rating:hover {
+    background: var(--rating);
+    border-color: var(--rating);
+    color: #fff;
+  }
+
+  /* ---------- Компактный режим ---------- */
+  body.compact .courses {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  body.compact .course {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    padding: 9px 12px 9px 16px;
+    border-radius: 12px;
+  }
+
+  body.compact .course::before {
+    top: 9px;
+    bottom: 9px;
+  }
+
+  body.compact .course-head { align-items: center; gap: 10px; }
+
+  body.compact .course h3 { font-size: 15px; line-height: 1.25; }
+
+  body.compact .actions {
+    flex: 0 0 auto;
+    grid-template-columns: auto auto;
+    gap: 7px;
+  }
+
+  body.compact .btn {
+    min-height: 34px;
+    padding: 6px 12px;
+    font-size: 13px;
+    gap: 6px;
+  }
+
+  body.compact .btn svg { width: 14px; height: 14px; }
+
+  /* ---------- Пустой результат ---------- */
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 44px 20px;
+    text-align: center;
+    background: var(--surface);
+    border: 1px dashed #c3cee4;
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .empty[hidden] { display: none; }
+
+  .empty p { margin: 0; max-width: 44ch; }
+
+  .reset {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--portal-dark);
+    background: var(--portal-soft);
+    border: 1px solid var(--portal-line);
+    border-radius: 10px;
+    padding: 9px 16px;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+
+  .reset:hover { background: var(--portal); border-color: var(--portal); color: #fff; }
+
+  /* ---------- Подвал ---------- */
+  .foot {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px 24px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .foot kbd {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 0 5px;
+  }
+
+  /* ---------- Адаптивность ---------- */
+  @media (max-width: 760px) {
+    .wrap { padding: 22px 16px 40px; }
+    .courses { grid-template-columns: 1fr; }
+    .schedule { padding: 18px; gap: 14px; flex-wrap: wrap; }
+    .schedule-cta { width: 100%; justify-content: center; }
+    .schedule-icon { width: 46px; height: 46px; border-radius: 12px; }
+    .schedule-icon svg { width: 24px; height: 24px; }
+    .toolbar { margin-left: -4px; margin-right: -4px; padding: 8px 4px; }
+    .count { width: 100%; order: 3; }
+  }
+
+  @media (max-width: 560px) {
+    body.compact .course { flex-wrap: wrap; row-gap: 8px; }
+    body.compact .actions { width: 100%; grid-template-columns: 1fr 1fr; }
+    .course h3 { font-size: 17px; }
+    .kbd-hint { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+    .course:hover, .schedule:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="3"/>
+      <path d="M16 2v4M8 2v4M3 10h18"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="7"/>
+      <path d="m21 21-4.35-4.35"/>
+    </symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 4h6v6M20 4l-9 9M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+    </symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 20h16M6 20v-6M12 20V8M18 20V4"/>
+    </symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <span class="badge">СурГПУ · 4 курс</span>
+      <h1>Учебный хаб</h1>
+      <p class="lead">Расписание, портал ЭЛС и рейтинг по всем восьми предметам — на одной странице, в один клик.</p>
+    </div>
+    <span class="group-tag">Группа <strong>Б-3071</strong></span>
+  </header>
+
+  <a class="schedule" href="https://surgpu.fliptable.ru/timetables/7219/groups/b-3071--4" target="_blank" rel="noopener" aria-label="Открыть расписание группы Б-3071, 4 курс">
+    <span class="schedule-icon" aria-hidden="true"><svg><use href="#i-calendar"/></svg></span>
+    <span class="schedule-text">
+      <span class="schedule-kicker">Флиптэйбл · fliptable.ru</span>
+      <span class="schedule-title">Расписание</span>
+      <span class="schedule-sub">Группа Б-3071 · 4 курс</span>
+    </span>
+    <span class="schedule-cta">Открыть <svg aria-hidden="true"><use href="#i-external"/></svg></span>
+  </a>
+
+  <div class="toolbar" role="search">
+    <div class="search">
+      <svg aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Найти предмет…" aria-label="Поиск по названию предмета">
+      <span class="kbd-hint" aria-hidden="true">/</span>
+    </div>
+    <button class="tool-btn" id="compactToggle" type="button" aria-pressed="false">
+      <svg aria-hidden="true"><use href="#i-list"/></svg>
+      <span class="toggle-label">Компактно</span>
+    </button>
+    <span class="count" id="count" role="status" aria-live="polite">Все 8 предметов</span>
+  </div>
+
+  <main>
+    <section id="grid" class="courses" aria-label="Предметы: портал и рейтинг">
+
+      <article class="course" data-title="История России XVII–XVIII вв.">
+        <div class="course-head">
+          <span class="num" aria-hidden="true">01</span>
+          <h3>История России XVII–XVIII вв.</h3>
+        </div>
+        <div class="actions">
+          <a class="btn btn-portal" href="https://els.surgpu.ru/course/view.php?id=33469" target="_blank" rel="noopener" aria-label="История России XVII–XVIII вв. — открыть портал ЭЛС">
+            <svg aria-hidden="true"><use href="#i-book"/></svg><span>Портал ЭЛС</span>
+          </a>
+          <a class="btn btn-rating" href="https://wp.surgpu.ru/rating/50462/" target="_blank" rel="noopener" aria-label="История России XVII–XVIII вв. — открыть рейтинг">
+            <svg aria-hidden="true"><use href="#i-chart"/></svg><span>Рейтинг</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="course" data-title="Оценивание результатов обучения">
+        <div class="course-head">
+          <span class="num" aria-hidden="true">02</span>
+          <h3>Оценивание результатов обучения</h3>
+        </div>
+        <div class="actions">
+          <a class="btn btn-portal" href="https://els.surgpu.ru/course/view.php?id=33473" target="_blank" rel="noopener" aria-label="Оценивание результатов обучения — открыть портал ЭЛС">
+            <svg aria-hidden="true"><use href="#i-book"/></svg><span>Портал ЭЛС</span>
+          </a>
+          <a class="btn btn-rating" href="https://wp.surgpu.ru/rating/50184/" target="_blank" rel="noopener" aria-label="Оценивание результатов обучения — открыть рейтинг">
+            <svg aria-hidden="true"><use href="#i-chart"/></svg><span>Рейтинг</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="course" data-title="Новая история стран Европы и Америки">
+        <div class="course-head">
+          <span class="num" aria-hidden="true">03</span>
+          <h3>Новая история стран Европы и Америки</h3>
+        </div>
+        <div class="actions">
+          <a class="btn btn-portal" href="https://els.surgpu.ru/course/view.php?id=33471" target="_blank" rel="noopener" aria-label="Новая история стран Европы и Америки — открыть портал ЭЛС">
+            <svg aria-hidden="true"><use href="#i-book"/></svg><span>Портал ЭЛС</span>
+          </a>
+          <a class="btn btn-rating" href="https://wp.surgpu.ru/rating/50286/" target="_blank" rel="noopener" aria-label="Новая история стран Европы и Америки — открыть рейтинг">
+            <svg aria-hidden="true"><use href="#i-chart"/></svg><span>Рейтинг</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="course" data-title="Историческая география">
+        <div class="course-head">
+          <span class="num" aria-hidden="true">04</span>
+          <h3>Историческая география</h3>
+        </div>
+        <div class="actions">
+          <a class="btn btn-portal" href="https://els.surgpu.ru/course/view.php?id=33467" target="_blank" rel="noopener" aria-label="Историческая география — открыть портал ЭЛС">
+            <svg aria-hidden="true"><use href="#i-book"/></svg><span>Портал ЭЛС</span>
+          </a>
+          <a class="btn btn-rating" href="https://wp.surgpu.ru/rating/50292/" target="_blank" rel="noopener" aria-label="Историческая география — открыть рейтинг">
+            <svg aria-hidden="true"><use href="#i-chart"/></svg><span>Рейтинг</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="course" data-title="Основы социального государства и гражданского общества">
+        <div class="course-head">
+          <span class="num" aria-hidden="true">05</span>
+          <h3>Основы социального государства и гражданского общества</h3>
+        </div>
+        <div class="actions">
+          <a class="btn btn-portal" href="https://els.surgpu.ru/course/view.php?id=33472" target="_blank" rel="noopener" aria-label="Основы социального государства и гражданского общества — открыть портал ЭЛС">
+            <svg aria-hidden="true"><use href="#i-book"/></svg><span>Портал ЭЛС</span>
+          </a>
+          <a class="btn btn-rating" href="https://wp.surgpu.ru/rating/50227/" target="_blank" rel="noopener" aria-label="Основы социального государства и гражданского общества — открыть рейтинг">
+            <svg aria-hidden="true"><use href="#i-chart"/></svg><span>Рейтинг</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="course" data-title="Правовая система России">
+        <div class="course-head">
+          <span class="num" aria-hidden="true">06</span>
+          <h3>Правовая система России</h3>
+        </div>
+        <div class="actions">
+          <a class="btn btn-portal" href="https://els.surgpu.ru/course/view.php?id=33474" target="_blank" rel="noopener" aria-label="Правовая система России — открыть портал ЭЛС">
+            <svg aria-hidden="true"><use href="#i-book"/></svg><span>Портал ЭЛС</span>
+          </a>
+          <a class="btn btn-rating" href="https://wp.surgpu.ru/rating/52522/" target="_blank" rel="noopener" aria-label="Правовая система России — открыть рейтинг">
+            <svg aria-hidden="true"><use href="#i-chart"/></svg><span>Рейтинг</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="course" data-title="Методика преподавания обществознания">
+        <div class="course-head">
+          <span class="num" aria-hidden="true">07</span>
+          <h3>Методика преподавания обществознания</h3>
+        </div>
+        <div class="actions">
+          <a class="btn btn-portal" href="https://els.surgpu.ru/course/view.php?id=33470" target="_blank" rel="noopener" aria-label="Методика преподавания обществознания — открыть портал ЭЛС">
+            <svg aria-hidden="true"><use href="#i-book"/></svg><span>Портал ЭЛС</span>
+          </a>
+          <a class="btn btn-rating" href="https://wp.surgpu.ru/rating/50915/" target="_blank" rel="noopener" aria-label="Методика преподавания обществознания — открыть рейтинг">
+            <svg aria-hidden="true"><use href="#i-chart"/></svg><span>Рейтинг</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="course" data-title="Работа с документацией в школе">
+        <div class="course-head">
+          <span class="num" aria-hidden="true">08</span>
+          <h3>Работа с документацией в школе</h3>
+        </div>
+        <div class="actions">
+          <a class="btn btn-portal" href="https://els.surgpu.ru/course/view.php?id=33468" target="_blank" rel="noopener" aria-label="Работа с документацией в школе — открыть портал ЭЛС">
+            <svg aria-hidden="true"><use href="#i-book"/></svg><span>Портал ЭЛС</span>
+          </a>
+          <a class="btn btn-rating" href="https://wp.surgpu.ru/rating/52689/" target="_blank" rel="noopener" aria-label="Работа с документацией в школе — открыть рейтинг">
+            <svg aria-hidden="true"><use href="#i-chart"/></svg><span>Рейтинг</span>
+          </a>
+        </div>
+      </article>
+
+    </section>
+
+    <div class="empty" id="empty" hidden>
+      <p id="emptyText">Ничего не найдено.</p>
+      <button class="reset" id="reset" type="button">Сбросить поиск</button>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>Поиск по названию: клавиша <kbd>/</kbd>, очистить — <kbd>Esc</kbd>. «Компактно» сворачивает карточки в список.</span>
+    <span>Ссылки на els.surgpu.ru и wp.surgpu.ru открываются в новой вкладке.</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var courses = Array.prototype.slice.call(document.querySelectorAll('.course'));
+  var input = document.getElementById('search');
+  var count = document.getElementById('count');
+  var empty = document.getElementById('empty');
+  var emptyText = document.getElementById('emptyText');
+  var reset = document.getElementById('reset');
+  var toggle = document.getElementById('compactToggle');
+  var toggleLabel = toggle.querySelector('.toggle-label');
+  var total = courses.length;
+
+  function norm(value) {
+    return String(value || '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+  }
+
+  function applyFilter() {
+    var query = norm(input.value);
+    var shown = 0;
+    courses.forEach(function (card) {
+      var title = norm(card.getAttribute('data-title'));
+      var match = !query || title.indexOf(query) !== -1;
+      card.hidden = !match;
+      if (match) shown += 1;
+    });
+    count.textContent = query ? 'Найдено ' + shown + ' из ' + total : 'Все ' + total + ' предметов';
+    var nothing = shown === 0;
+    empty.hidden = !nothing;
+    if (nothing) {
+      emptyText.textContent = 'По запросу «' + input.value.trim() + '» ничего не найдено. Проверьте слово или сбросьте поиск.';
+    }
+  }
+
+  input.addEventListener('input', applyFilter);
+
+  reset.addEventListener('click', function () {
+    input.value = '';
+    applyFilter();
+    input.focus();
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if ((event.key === '/' || event.code === 'Slash') && document.activeElement !== input && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      input.focus();
+      input.select();
+    }
+    if (event.key === 'Escape' && document.activeElement === input) {
+      input.value = '';
+      applyFilter();
+    }
+  });
+
+  function setCompact(on, persist) {
+    document.body.classList.toggle('compact', on);
+    toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+    toggleLabel.textContent = on ? 'Карточками' : 'Компактно';
+    if (persist) {
+      try { localStorage.setItem('surgpu-hub-compact', on ? '1' : '0'); } catch (e) {}
+    }
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem('surgpu-hub-compact'); } catch (e) {}
+  setCompact(saved === '1', false);
+
+  toggle.addEventListener('click', function () {
+    setCompact(!document.body.classList.contains('compact'), true);
+  });
+
+  applyFilter();
+})();
+</script>
+</body>
+</html>
