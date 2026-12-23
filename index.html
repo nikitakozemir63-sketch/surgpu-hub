@@ -582,7 +582,44 @@
     .course:hover, .schedule:hover { transform: none; }
   }
 </style>
-</head>
+<style>
+:root { --bg-art: radial-gradient(ellipse at 90% 0%, #c9defe 0%, transparent 44%), linear-gradient(145deg,#f6f8ff,#e4ecf8); }
+body { background: var(--bg-art) fixed; }
+body[data-theme="dark"] {
+ --paper:#101522; --surface:#1c2435; --ink:#edf2ff; --muted:#aab8d1; --line:#34435c;
+ --portal:#92b2ff; --portal-dark:#b6ccff; --portal-soft:#263858; --portal-line:#3e5680;
+ --rating:#72d5b0; --rating-dark:#91e5c7; --rating-soft:#183b35; --rating-line:#286251;
+ --bg-art: radial-gradient(ellipse at 90% 0%,#293a66,transparent 45%),linear-gradient(145deg,#111725,#171f30);
+ color-scheme:dark;
+}
+body[data-theme="light"][data-backdrop="dots"] { --bg-art:radial-gradient(#a3b7d8 1px,transparent 1px) 0 0 / 20px 20px,linear-gradient(135deg,#f9f5ff,#dcebf9); }
+body[data-theme="dark"][data-backdrop="dots"] { --bg-art:radial-gradient(#465675 1px,transparent 1px) 0 0 / 20px 20px,linear-gradient(135deg,#181a30,#101e30); }
+body[data-theme="light"][data-backdrop="waves"] { --bg-art:repeating-linear-gradient(125deg,#ffffff30 0 2px,transparent 2px 24px),linear-gradient(135deg,#dcefe9,#e3e5ff); }
+body[data-theme="dark"][data-backdrop="waves"] { --bg-art:repeating-linear-gradient(125deg,#ffffff0d 0 2px,transparent 2px 24px),linear-gradient(135deg,#112f31,#23213e); }
+body.custom-bg { background-image:linear-gradient(#10182799,#10182799),var(--custom-image); background-size:cover; background-position:center; }
+body[data-theme="dark"] .toolbar { background:rgba(16,21,34,.9); }
+body[data-theme="dark"] .num,body[data-theme="dark"] .kbd-hint { background:var(--surface); color:var(--muted); border-color:var(--line); }
+body[data-theme="dark"] .btn-portal:hover,body[data-theme="dark"] .btn-rating:hover { color:#101522; }
+.appearance { position:relative; }
+.appearance summary { cursor:pointer; border:1px solid var(--line); border-radius:12px; padding:10px 14px; background:var(--surface); font-weight:600; }
+.settings { margin-top:8px; padding:16px; background:var(--surface); border:1px solid var(--line); border-radius:14px; display:grid; gap:12px; }
+.settings label { display:grid; gap:5px; font-size:14px; }
+.settings select,.settings input { max-width:100%; padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); }
+.schedule { background:linear-gradient(110deg,#183e59,#23546b 65%,#267769); border:1px solid #548c91; border-radius:18px; }
+.schedule-icon { background:#b7f0dc; color:#164b46; border-radius:50%; }
+.schedule-kicker { color:#b7f0dc; }
+.schedule-sub { color:#d0e7e6; }
+.schedule-cta { background:#ffffff20; }
+.pin { border:1px solid var(--line); color:var(--muted); background:var(--surface); border-radius:10px; padding:7px 10px; cursor:pointer; font-size:13px; }
+.pin[aria-pressed="true"] { color:var(--portal-dark); background:var(--portal-soft); border-color:var(--portal-line); }
+.course-head { align-items:center; }
+.course-head h3 { flex:1; }
+.section-title { font-size:19px; margin:22px 0 10px; }
+.pinned-grid { margin-bottom:18px; }
+[hidden] { display:none !important; }
+button:focus-visible,summary:focus-visible,select:focus-visible { outline:3px solid #e6a321; outline-offset:3px; }
+@media(max-width:560px) { .appearance { width:100%; } .schedule { gap:12px; } }
+</style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -618,12 +655,21 @@
       <p class="lead">Расписание, портал ЭЛС и рейтинг по всем восьми предметам — на одной странице, в один клик.</p>
     </div>
     <span class="group-tag">Группа <strong>Б-3071</strong></span>
+    <details class="appearance"><summary>Оформление</summary>
+      <div class="settings">
+        <label>Тема<select id="theme"><option value="auto">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label>
+        <label>Фон<select id="backdrop"><option value="gradient">Градиент</option><option value="dots">Точки</option><option value="waves">Полосы</option></select></label>
+        <label>Свой фон (изображение до 1 МБ)<input id="upload" type="file" accept="image/*"></label>
+        <button type="button" class="pin" id="clearBg">Убрать свой фон</button>
+        <span id="bgStatus" role="status"></span>
+      </div>
+    </details>
   </header>
 
   <a class="schedule" href="https://nikitakozemir63-sketch.github.io/surgpu-raspisanie/" target="_blank" rel="noopener" aria-label="Открыть расписание группы Б-3071, 4 курс">
     <span class="schedule-icon" aria-hidden="true"><svg><use href="#i-calendar"/></svg></span>
     <span class="schedule-text">
-      <span class="schedule-kicker">surgpu-raspisanie</span>
+      <span class="schedule-kicker">Учёба · 4 курс</span>
       <span class="schedule-title">Расписание</span>
       <span class="schedule-sub">Группа Б-3071 · 4 курс</span>
     </span>
@@ -636,14 +682,13 @@
       <input id="search" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Найти предмет…" aria-label="Поиск по названию предмета">
       <span class="kbd-hint" aria-hidden="true">/</span>
     </div>
-    <button class="tool-btn" id="compactToggle" type="button" aria-pressed="false">
-      <svg aria-hidden="true"><use href="#i-list"/></svg>
-      <span class="toggle-label">Компактно</span>
-    </button>
+    
     <span class="count" id="count" role="status" aria-live="polite">Все 8 предметов</span>
   </div>
 
   <main>
+    <section id="pinnedSection" hidden><h2 class="section-title">★ Закреплённые дисциплины</h2><div id="pinnedGrid" class="courses pinned-grid"></div></section>
+    <h2 class="section-title" id="allTitle">Все дисциплины</h2>
     <section id="grid" class="courses" aria-label="Предметы: портал и рейтинг">
 
       <article class="course" data-title="История России XVII–XVIII вв.">
@@ -774,84 +819,63 @@
     </div>
   </main>
 
-  <footer class="foot">
-    <span>Поиск по названию: клавиша <kbd>/</kbd>, очистить — <kbd>Esc</kbd>. «Компактно» сворачивает карточки в список.</span>
-    <span>Ссылки на els.surgpu.ru и wp.surgpu.ru открываются в новой вкладке.</span>
-  </footer>
+  <footer class="foot">Настройки и закрепления сохраняются в этом браузере.</footer>
 </div>
 
+
 <script>
-(function () {
-  var courses = Array.prototype.slice.call(document.querySelectorAll('.course'));
-  var input = document.getElementById('search');
-  var count = document.getElementById('count');
-  var empty = document.getElementById('empty');
-  var emptyText = document.getElementById('emptyText');
-  var reset = document.getElementById('reset');
-  var toggle = document.getElementById('compactToggle');
-  var toggleLabel = toggle.querySelector('.toggle-label');
-  var total = courses.length;
-
-  function norm(value) {
-    return String(value || '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
-  }
-
-  function applyFilter() {
-    var query = norm(input.value);
-    var shown = 0;
-    courses.forEach(function (card) {
-      var title = norm(card.getAttribute('data-title'));
-      var match = !query || title.indexOf(query) !== -1;
-      card.hidden = !match;
-      if (match) shown += 1;
-    });
-    count.textContent = query ? 'Найдено ' + shown + ' из ' + total : 'Все ' + total + ' предметов';
-    var nothing = shown === 0;
-    empty.hidden = !nothing;
-    if (nothing) {
-      emptyText.textContent = 'По запросу «' + input.value.trim() + '» ничего не найдено. Проверьте слово или сбросьте поиск.';
-    }
-  }
-
-  input.addEventListener('input', applyFilter);
-
-  reset.addEventListener('click', function () {
-    input.value = '';
-    applyFilter();
-    input.focus();
+(function(){
+ const $=id=>document.getElementById(id);
+ const read=(k,d)=>{try{return localStorage.getItem('hub-'+k) ?? d}catch(e){return d}};
+ const save=(k,v)=>{try{localStorage.setItem('hub-'+k,v);return true}catch(e){return false}};
+ const cards=[...document.querySelectorAll('.course')];
+ let pins; try {pins=new Set(JSON.parse(read('pins','[]')))} catch(e){pins=new Set()}
+ const media=matchMedia('(prefers-color-scheme: dark)');
+ $('theme').value=read('theme','auto'); $('backdrop').value=read('backdrop','gradient');
+ function appearance(){
+  document.body.dataset.theme=$('theme').value==='auto'?(media.matches?'dark':'light'):$('theme').value;
+  document.body.dataset.backdrop=$('backdrop').value;
+ }
+ appearance(); media.addEventListener('change',appearance);
+ $('theme').onchange=()=>{save('theme',$('theme').value);appearance()};
+ $('backdrop').onchange=()=>{save('backdrop',$('backdrop').value);appearance()};
+ function custom(url){document.body.classList.toggle('custom-bg',!!url);document.body.style.setProperty('--custom-image',url?'url("'+url+'")':'none')}
+ custom(read('image',''));
+ $('upload').onchange=()=>{
+  const f=$('upload').files[0]; if(!f)return;
+  if(!f.type.startsWith('image/')||f.size>1048576){$('bgStatus').textContent='Выберите изображение до 1 МБ.';return}
+  const r=new FileReader(); r.onload=()=>{if(save('image',r.result)){custom(r.result);$('bgStatus').textContent='Фон сохранён.'}else{$('bgStatus').textContent='Не удалось сохранить фон в браузере.'}};r.readAsDataURL(f);
+ };
+ $('clearBg').onclick=()=>{save('image','');custom('');$('upload').value='';$('bgStatus').textContent='Свой фон удалён.'};
+ const norm=s=>s.toLowerCase().replace(/ё/g,'е').trim().split(/\s+/).filter(Boolean);
+ cards.forEach((card,i)=>{
+  const b=document.createElement('button');b.type='button';b.className='pin';
+  card.querySelector('.course-head').append(b);
+  b.onclick=()=>{const id=String(i);pins.has(id)?pins.delete(id):pins.add(id);save('pins',JSON.stringify([...pins]));render()};
+ });
+ function render(){
+  const words=norm($('search').value);let shown=0,pinnedShown=0;
+  cards.forEach((card,i)=>{
+   const pinned=pins.has(String(i)),b=card.querySelector('.pin');
+   b.textContent=pinned?'★':'☆';b.setAttribute('aria-pressed',String(pinned));
+   b.setAttribute('aria-label',(pinned?'Открепить: ':'Закрепить: ')+card.dataset.title);
+   const match=words.every(w=>norm(card.dataset.title).some(t=>t.includes(w)));
+   card.hidden=!match;if(match){shown++;if(pinned)pinnedShown++}
+   (pinned?$('pinnedGrid'):$('grid')).append(card);
   });
-
-  document.addEventListener('keydown', function (event) {
-    if ((event.key === '/' || event.code === 'Slash') && document.activeElement !== input && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      event.preventDefault();
-      input.focus();
-      input.select();
-    }
-    if (event.key === 'Escape' && document.activeElement === input) {
-      input.value = '';
-      applyFilter();
-    }
-  });
-
-  function setCompact(on, persist) {
-    document.body.classList.toggle('compact', on);
-    toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
-    toggleLabel.textContent = on ? 'Карточками' : 'Компактно';
-    if (persist) {
-      try { localStorage.setItem('surgpu-hub-compact', on ? '1' : '0'); } catch (e) {}
-    }
-  }
-
-  var saved = null;
-  try { saved = localStorage.getItem('surgpu-hub-compact'); } catch (e) {}
-  setCompact(saved === '1', false);
-
-  toggle.addEventListener('click', function () {
-    setCompact(!document.body.classList.contains('compact'), true);
-  });
-
-  applyFilter();
+  $('pinnedSection').hidden=!pinnedShown;
+  $('allTitle').hidden=shown===pinnedShown && shown>0;
+  $('count').textContent=words.length?'Найдено '+shown+' из '+cards.length:'Все '+cards.length+' предметов';
+  $('empty').hidden=shown!==0;
+  $('emptyText').textContent='По запросу «'+$('search').value.trim()+'» ничего не найдено.';
+ }
+ $('search').oninput=render;
+ $('reset').onclick=()=>{$('search').value='';render();$('search').focus()};
+ document.addEventListener('keydown',e=>{
+  if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();$('search').focus()}
+  if(e.key==='Escape'&&document.activeElement===$('search')){$('search').value='';render()}
+ });
+ render();
 })();
-</script>
-</body>
+</script></body>
 </html>
