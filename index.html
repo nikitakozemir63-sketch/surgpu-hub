@@ -619,6 +619,16 @@ body[data-theme="dark"] .btn-portal:hover,body[data-theme="dark"] .btn-rating:ho
 [hidden] { display:none !important; }
 button:focus-visible,summary:focus-visible,select:focus-visible { outline:3px solid #e6a321; outline-offset:3px; }
 @media(max-width:560px) { .appearance { width:100%; } .schedule { gap:12px; } }
+.top { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+.header-tools { display:flex; align-items:center; justify-content:flex-end; gap:10px; }
+.appearance { width:auto; }
+.appearance summary { white-space:nowrap; }
+.settings { position:absolute; top:100%; right:0; z-index:20; width:min(320px,calc(100vw - 32px)); box-shadow:0 14px 32px #101a3330; }
+.settings label,.settings input,.settings select { min-width:0; width:100%; }
+@media(max-width:760px) {
+  .top { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .header-tools { justify-content:space-between; }
+}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -654,6 +664,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible { outline:3px so
       <h1>Учебный хаб</h1>
       <p class="lead">Расписание, портал ЭЛС и рейтинг по всем восьми предметам — на одной странице, в один клик.</p>
     </div>
+    <div class="header-tools">
     <span class="group-tag">Группа <strong>Б-3071</strong></span>
     <details class="appearance"><summary>Оформление</summary>
       <div class="settings">
@@ -664,6 +675,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible { outline:3px so
         <span id="bgStatus" role="status"></span>
       </div>
     </details>
+    </div>
   </header>
 
   <a class="schedule" href="https://nikitakozemir63-sketch.github.io/surgpu-raspisanie/" target="_blank" rel="noopener" aria-label="Открыть расписание группы Б-3071, 4 курс">
